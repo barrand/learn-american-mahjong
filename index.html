@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn American Mahjong</title>
+<style>
+:root{--felt:#174a43;--felt2:#0f3832;--ink:#f5efe0;--soft:#bcd3c9;--gold:#f2bd55;--tile:#fffaf0;--good:#8fe0a4;--bad:#ffb09c}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--felt);color:var(--ink);font:clamp(17px,1.35vw,24px)/1.45 "Segoe UI",system-ui,sans-serif;display:flex;flex-direction:column}
+header,footer{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--felt2)}
+header b{margin-right:auto}
+#dots{display:flex;gap:6px;flex-wrap:wrap}
+#dots button{width:30px;height:30px;padding:0;border-radius:50%;font-size:14px;background:transparent;border:2px solid var(--soft);color:var(--soft)}
+#dots button.on{background:var(--gold);border-color:var(--gold);color:#222}
+footer{position:sticky;bottom:0;justify-content:space-between}
+main{flex:1;width:100%;max-width:1200px;margin:auto;padding:24px}
+h1{font:700 clamp(28px,3vw,46px)/1.15 Georgia,serif;margin:0 0 10px;text-wrap:balance}
+h2{font-size:1.1em;margin:22px 0 6px;color:var(--gold)}
+p{margin:8px 0;max-width:68ch}
+li{margin:5px 0}
+button{font:inherit;font-weight:600;cursor:pointer;border:0;border-radius:8px;padding:10px 20px;background:var(--gold);color:#222}
+button:disabled{opacity:.35;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;margin:12px 0}
+.group{display:flex;gap:3px;margin-right:16px}
+.tile{position:relative;width:60px;height:80px;margin-bottom:26px;border:0;border-radius:8px;background:#fdfdfb;padding:0;line-height:1;box-shadow:0 4px 0 #22313f,0 8px 0 #bfe3cf,0 11px 10px #0005;animation:drop .4s backwards}
+.tile svg{width:100%;height:100%;display:block;font-family:"Arial Rounded MT Bold","Segoe UI",Arial,sans-serif}
+.tile small{position:absolute;top:calc(100% + 11px);left:-4px;right:-4px;text-align:center;font-size:12px;font-weight:600;color:var(--soft)}
+.card{background:#fdfdfb;color:#222;border-radius:8px;padding:14px 18px;margin:10px 0;font-weight:700;font-size:1.25em}.card{display:block}.ex{border-top:1px solid #ffffff30;padding:10px 0}.ex p{margin:2px 0}.ok{color:var(--good)}.no{color:var(--bad)}
+.card g{color:#1c7a45}.card r{color:#c22b2b}.card s{text-decoration:none;font-weight:400;font-size:.75em}
+#bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;padding:6px 24px;background:#2c5c55;position:sticky;top:0;z-index:5}
+.quiz .msg,.quiz .go{scroll-margin-bottom:100px}#sh{scroll-margin-top:75px}
+#bar button{padding:4px 12px;font-size:.8em;background:transparent;color:var(--ink);border:1px solid var(--soft)}
+#dots button.done:not(.on){background:var(--good);border-color:var(--good);color:#12351d}
+.marks{display:flex;gap:8px;margin-bottom:8px}.marks span{width:32px;height:32px;border-radius:50%;border:2px solid var(--soft);display:grid;place-items:center;font-weight:700;font-size:16px}
+.marks .now{outline:3px solid var(--gold);outline-offset:2px}.marks .yes{background:var(--good);border-color:var(--good);color:#12351d}.marks .miss{background:var(--bad);border-color:var(--bad);color:#4a1508}
+.verdict{display:inline-block;font-weight:700;font-size:1.2em;padding:6px 16px;border-radius:8px}.verdict.good{background:var(--good);color:#12351d}.verdict.bad{background:var(--bad);color:#4a1508}
+.quiz .opts button.wrong:disabled{opacity:1}
+.shake{animation:shake .35s!important}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#st{display:block;width:min(100%,620px,max(300px,calc(100vh - 340px)));margin:14px auto 0;font-family:'Segoe UI',Arial,sans-serif}.sc{min-height:4.5em;max-width:none}.fig{display:block;width:min(100%,300px);margin:8px 0;font-family:'Arial Rounded MT Bold','Segoe UI',Arial,sans-serif}
+.quiz .opts button.sel{background:var(--gold);color:#222}.pays{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}.pays div{background:#ffffff14;border-radius:8px;padding:8px 18px;text-align:center}.pays b{display:block;font-size:1.6em}.pays .tot{background:var(--good);color:#12351d}.pays .tot .count{color:inherit}
+.nolabel small{display:none}
+.new{outline:4px solid var(--gold)}
+.mini .tile{width:39px;height:52px;margin-bottom:10px;animation:none}.mini .tile small{display:none}.mini .group{margin-right:8px}
+@keyframes drop{from{opacity:0;transform:translateY(-40px)}}
+.quiz{background:var(--felt2);border-radius:12px;padding:16px 20px;margin-top:22px}
+.quiz .opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.quiz .opts button{background:#2c665d;color:var(--ink)}
+.quiz .opts button.right{background:var(--good);color:#12351d}.quiz .opts button.wrong{background:var(--bad);color:#4a1508}
+.msg{min-height:3em}
+.count{color:var(--soft);font-size:.85em}
+.table{position:relative;width:min(100%,480px);height:310px;margin:14px 0;border:3px solid var(--soft);border-radius:18px}
+.seat{position:absolute;transform:translate(-50%,-50%);font-weight:700}
+.pack{position:absolute;display:flex;gap:2px;transform:translate(-50%,-50%);transition:left 1s,top 1s}
+.pack span{width:18px;height:26px;border-radius:3px;box-shadow:0 2px 0 #0006}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:0 36px}
+.hand{border-top:1px solid #ffffff30;padding:10px 0}
+.hand p{margin:2px 0}
+@media(max-width:600px){main{padding:16px}.tile{width:48px;height:64px}.mini .tile{width:33px;height:44px}.cols{grid-template-columns:1fr}header{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body{background:#fff;color:#000;font-size:11px}header,footer,.noprint{display:none}main{padding:0;max-width:none}h1{font-size:22px}h2{color:#000;margin:8px 0 2px}li{margin:2px 0}.cols{grid-template-columns:1fr 1fr}.hand{border-color:#999;padding:4px 0;break-inside:avoid}.tile{border:1px solid #777;box-shadow:none}.mini .tile{width:27px;height:36px;margin:0}.row{margin:4px 0}}
+</style>
+</head>
+<body>
+<header><b>Learn American Mahjong</b><div id="dots"></div></header>
+<div id="bar" class="noprint"><span id="score" aria-live="polite"></span><button id="reset">New player: reset score</button></div>
+<main id="main"></main>
+<footer><button id="back">Back</button><span id="where" class="count"></span><button id="next">Next</button></footer>
+<script>
+const $=(s,r=document)=>r.querySelector(s);
+const P='#d42a6b',B='#4a95c8',G='#3f6f30',V='#2b2a6e';
+const at=(x,y,s,k=1,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
+const star=(x,y,c,k=1)=>at(x,y,`<path d="M0-6V6M-5.2-3L5.2 3M-5.2 3L5.2-3" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`,k);
+const leaf=(x,y,c,k=1)=>at(x,y,`<path d="M0-8C7-3 7 6 0 7C-7 6-7-3 0-8Z" fill="${c}" stroke="${c}" stroke-width="2.4" stroke-dasharray="1.6 1.5"/><path d="M0-3V4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>`,k);
+const line=(d,c,w=2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const fill=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const num=(n,x=5,c=P)=>`<text x="${x}" y="16" font-size="15" font-weight="700" fill="${c}">${n}</text>`;
+const big=(t,y,c,s=36)=>`<text x="30" y="${y}" font-size="${s}" font-weight="900" text-anchor="middle" fill="${c}" stroke="${c}" stroke-width="1.4" stroke-linejoin="round">${t}</text>`;
+const many=(f,a,k)=>a.map(([x,y,c])=>f(x,y,c,k)).join('');
+const DOTS=[0,0,[[30,30,B],[30,56,G]],[[30,30,B],[21,56,G],[39,56,G]],[[32,24,P],[21,42,B],[43,42,G],[32,60,P]],[[22,29,B],[40,29,B],[31,46,P],[22,63,G],[40,63,G]],[[22,29,B],[40,29,B],[22,46,P],[40,46,P],[22,63,G],[40,63,G]],[[18,29,B],[44,29,B],[16,46,P],[31,46,P],[46,46,P],[18,63,G],[44,63,G]],[[17,28,B],[45,28,B],[31,36,P],[20,47,P],[42,47,P],[31,58,P],[17,67,G],[45,67,G]],[[16,29,B],[31,29,B],[46,29,B],[16,46,P],[31,46,P],[46,46,P],[16,63,G],[31,63,G],[46,63,G]]];
+const BAMS=[0,0,[[30,29,B],[30,56,G]],[[30,29,B],[20,56,G],[40,56,G]],[[20,31,B],[40,31,G],[20,57,G],[40,57,B]],[[20,37,B],[20,57,B],[41,25,G],[41,45,P],[41,65,G]],[[22,28,B],[41,28,B],[22,47,P],[41,47,P],[22,66,G],[41,66,G]],[[31,23,B],[15,33,B],[47,33,B],[31,45,P],[15,57,G],[47,57,G],[31,68,G]],[[21,25,B],[42,25,B],[21,40,P],[42,40,P],[21,55,P],[42,55,P],[21,70,G],[42,70,G]],[[15,28,B],[31,28,B],[47,28,B],[15,47,P],[31,47,P],[47,47,P],[15,66,G],[31,66,G],[47,66,G]]];
+const fan=n=>n===1?line('M45 13L50 19L45 25L40 19Z',B,2):Array.from({length:n},(_,i)=>at(45,24,`<ellipse cy="-6" rx="${n>5?1.3:1.9}" ry="5" fill="${B}"/>`,1,(i-(n-1)/2)*Math.min(32,150/n))).join('');
+const dragon=c=>line('M43 47C48 60 38 71 27 69C17 67 15 57 21 53C26 50 32 55 28 59',c,5)+line('M43 47C41 37 31 34 25 40',c,6)+fill('M20 37L11 31L21 31L15 20L27 28L28 12L35 27L45 16L42 30L53 27L46 37L54 43L44 46Q32 52 22 46L12 46Z',c)+line('M29 36L35 39M38 32L41 37',"#fff",1.6);
+const petals=(x,y,c,n=5,k=1)=>at(x,y,Array.from({length:n},(_,i)=>`<ellipse cy="-6" rx="3.7" ry="4.6" fill="${c}" transform="rotate(${i*360/n})"/>`).join('')+'<circle r="2.4" fill="#fff"/>',k);
+const lf=(x,y,r,c=G)=>at(x,y,`<ellipse rx="7" ry="3" fill="${c}"/>`,1,r);
+const FL=[
+ num(4,5,V)+line('M31 38V73',G,2.5)+lf(23,56,20)+lf(39,56,-20)+lf(23,66,20)+lf(39,66,-20)+petals(31,31,P,5,1.15),
+ num(2,46)+line('M30 48L22 27M30 48V24M30 48L38 27',B)+petals(22,25,B,5,.6)+petals(30,18,B,5,.7)+petals(38,25,B,5,.6)+line('M23 46H37L35 57L41 73H19L25 57Z',B,2.5)+line('M25 63L30 68L35 63',B),
+ num(1,5,V)+line('M30 74V34M30 54L18 42M30 54L43 42',G)+petals(30,27,G,6,.85)+petals(17,39,G,6,.8)+petals(44,39,G,6,.8)+lf(22,63,20)+lf(39,63,-20),
+ num(3,46)+line('M18 46H42Q46 70 36 72H24Q14 70 18 46ZM18 58L8 47M43 50Q55 49 51 59Q48 66 41 66M23 46Q30 38 37 46M25 33Q21 28 27 25M34 33Q30 28 36 23',V,2.4),
+ num(2,5,V)+line('M30 73V50',G,2.5)+lf(21,60,15)+lf(40,60,-15)+fill('M30 49Q15 48 14 34Q20 34 22 37Q20 27 30 21Q40 27 38 37Q40 34 46 34Q45 48 30 49Z',P)+line('M30 48Q21 38 30 28Q39 38 30 48','#fff',1.3),
+ num(1,46)+line('M29 44V28M29 40L20 32M29 40L38 34',G)+petals(29,21,G,8,.9)+line('M22 45H37Q36 52 41 58Q43 68 35 73H24Q16 68 18 58Q23 52 22 45ZM21 48Q10 48 13 60M19 63L24 57L29 63L34 57L40 63',G,2.2),
+ num(3,5,V)+line('M31 74V32',G,2.5)+fill('M24 18L28 22L31 17L34 22L38 18Q40 32 31 33Q22 32 24 18Z',G)+[[18,37,35],[17,53,35],[45,37,-35],[45,53,-35]].map(a=>lf(a[0],a[1],a[2]+0,P)).join('')+lf(26,66,55)+lf(36,66,-55),
+ num(4,46)+line('M29 48V28M29 38L22 34',P)+petals(29,21,P,5,.85)+line('M25 47H34V53Q46 58 42 68Q38 74 30 74Q20 74 17 67Q14 57 25 53Z',P,2.5)+[[25,62],[34,61],[29,69]].map(a=>`<circle cx="${a[0]}" cy="${a[1]}" r="2.6" fill="none" stroke="${P}" stroke-width="2"/>`).join('')];
+const lion=fill('M30 7L36 9L43 9L46 15L51 20L49 27L52 33L47 38L46 45L39 49L36 55L30 59L24 55L21 49L14 45L13 38L8 33L11 27L9 20L14 15L17 9L24 9Z',B)+line('M20 24L27 27M40 24L33 27M30 24V37M26 38L30 41L34 38M30 41V44M24 45Q30 49 36 45M17 30L20 38M43 30L40 38M24 13L30 17L36 13','#fff',1.8);
+let fi=0;
+const art=c=>{
+ const n=+c[0];
+ if(c[1]==='d')return num(n)+(n===1?star(31,44,P,2)+Array.from({length:8},(_,i)=>at(31,44,line('M0-17V-21',B,2.2),1,i*45+22)).join(''):many(star,DOTS[n],n>6?1:1.15));
+ if(c[1]==='b'&&n)return num(n)+(n===1?leaf(32,46,P,3)+line('M32 40L25 34M32 40L39 34M32 48L24 42M32 48L40 42M32 56L26 51M32 56L38 51','#fff',2):many(leaf,BAMS[n],n>7?.78:n>4?.95:1.15));
+ if(c[1]==='c')return num(n)+fan(n)+`<text x="30" y="61" font-size="32" font-weight="900" text-anchor="middle" fill="${P}" stroke="${P}" stroke-width="1.5" font-family="Microsoft YaHei,PingFang SC,Noto Sans SC,sans-serif">${'一二三四五六七八九'[n-1]}</text>`;
+ return {
+  N:()=>big('N',70,B)+line('M30 40V27',G,3)+lf(23,25,20)+lf(38,20,-25),
+  E:()=>big('E',70,P)+[[-25,20],[0,30],[25,40]].map(([r,x])=>at(x,36,fill('M0-20Q7-3 0 0Q-7-3 0-20Z',V),1,r)).join(''),
+  S:()=>big('S',72,V)+[[16,31,3],[24,27,3.6],[33,25,4.2],[42,30,4.4],[46,41,3.6],[46,51,3]].map(a=>`<ellipse cx="${a[0]}" cy="${a[1]}" rx="${a[2]*.85}" ry="${a[2]}" fill="${B}"/>`).join(''),
+  W:()=>big('W',70,G,33)+fill('M30 40Q17 38 19 26Q22 29 24 28Q22 17 32 10Q31 18 36 22Q39 20 38 16Q45 26 41 33Q38 40 30 40Z',P)+fill('M30 39Q24 34 30 27Q36 34 30 39Z','#fff'),
+  RD:()=>dragon(P),GD:()=>dragon(B),
+  WD:()=>`<rect x="9" y="12" width="42" height="56" rx="5" fill="none" stroke="${B}" stroke-width="3"/>`+line('M18 58V33Q18 23 30 20Q42 23 42 33V58Z',P,2.6)+`<text x="30" y="52" font-size="25" font-weight="900" text-anchor="middle" fill="${P}">P</text>`,
+  F:()=>FL[fi++%8],
+  J:()=>lion+`<text x="30" y="74" font-size="13" font-weight="900" text-anchor="middle" fill="${P}">JOKER</text>`}[c]();
+};
+const NAME={N:'North',E:'East',W:'West',S:'South',RD:'Red',GD:'Green',WD:'White',F:'Flower',J:'Joker'};
+const name=c=>NAME[c]||c[0]+' '+{b:'Bam',c:'Crak',d:'Dot'}[c[1]];
+const tile=(c,i=0,x='',tag='span')=>`<${tag} class="tile ${x}" data-c="${c}" title="${name(c)}" style="animation-delay:${i*45}ms"><svg viewBox="0 0 60 80" aria-hidden="true">${art(c)}</svg><small>${name(c)}</small></${tag}>`;
+const groups=(s,cls='')=>{let i=0;return `<div class="row ${cls}">${s.split('|').map(g=>`<div class="group">${g.trim().split(' ').map(c=>tile(c,i++)).join('')}</div>`).join('')}</div>`};
+
+// Practice lines made up for this tutorial. They are not from any published card.
+const STARTERS=[
+ ['Evens: 2222 444 666 8888','Four 2s, three 4s, three 6s, four 8s. Use one suit, or one suit for the 2s and 4s and another for the 6s and 8s.','2b 2b 2b 2b|4b 4b 4b|6c 6c 6c|8c 8c 8c 8c'],
+ ['In a row: 1111 222 333 4444','Any four numbers in a row, all in one suit, in groups of 4, 3, 3 and 4.','5d 5d 5d 5d|6d 6d 6d|7d 7d 7d|8d 8d 8d 8d'],
+ ['Winds: NNN EEE WWWW SSSS','All four winds. No suits to worry about.','N N N|E E E|W W W W|S S S S']];
+const handList=()=>`<div class="cols">${STARTERS.map(s=>`<div class="hand"><b>${s[0]}</b><p>${s[1]}</p>${groups(s[2],'mini')}</div>`).join('')}</div>`;
+const LINES=[
+ {l:'<g>2222 444</g> <r>666 8888</r> <s>(Any 1 or 2 Suits)</s>',v:[['2b 2b 2b 2b|4b 4b 4b|6c 6c 6c|8c 8c 8c 8c','Green became Bams and red became Craks.'],['2d 2d 2d 2d|4d 4d 4d|6b 6b 6b|8b 8b 8b 8b','Also valid. Green is now Dots and red is Bams. The ink color never names a suit.'],['2c 2c 2c 2c|4c 4c 4c|6c 6c 6c|8c 8c 8c 8c','Also valid. This line says “1 or 2 suits”, so using just one works too.']]},
+ {l:'1111 222 333 4444 <s>(Any 4 Consec. Nos.)</s>',v:[['1b 1b 1b 1b|2b 2b 2b|3b 3b 3b|4b 4b 4b 4b','Exactly as printed, in Bams.'],['5d 5d 5d 5d|6d 6d 6d|7d 7d 7d|8d 8d 8d 8d','Also valid. “Any 4 consecutive numbers” lets you slide it up to 5, 6, 7, 8. Keep the 4-3-3-4 shape.']]},
+ {l:'FF <g>444 D</g> <r>555 D</r> 666 D <s>(w Matching Dragons)</s>',v:[['F F|4b 4b 4b|GD|5c 5c 5c|RD|6d 6d 6d|WD','Three ink colors mean three suits. Each D is the dragon that goes with the suit beside it.'],['F F|4d 4d 4d|WD|5b 5b 5b|GD|6c 6c 6c|RD','Also valid. The suits moved, so their dragons moved with them.']]}];
+const demo=()=>`<div class="quiz"><span class="count">A made-up practice line</span><div class="card" id="cl"></div><div id="ct"></div><p class="msg" id="cm" aria-live="polite"></p><button id="cv">Show another way to make it</button></div>`;
+const card=a=>()=>{
+  let b=0;const x=LINES[a];$('#cl').innerHTML=x.l;
+  const show=()=>{$('#ct').innerHTML=groups(x.v[b][0]);$('#cm').textContent=x.v[b][1]};
+  $('#cv').onclick=()=>{b=(b+1)%x.v.length;show()};show();
+};
+const ex=(ok,s,t)=>`<div class="ex"><b class="${ok?'ok':'no'}">${ok?'✓ Yes':'✗ No'}</b><p>${t}</p>${groups(s,'mini')}</div>`;
+function xc(){
+  const start=()=>{$('#xr').innerHTML='<p>In your hand:</p>'+groups('3b 3b')+'<p>Someone discards:</p>'+groups('3b');$('#xm').textContent='You need three 3 Bams. What happens next depends on your hand.'};
+  $('#xx').onclick=()=>{$('#xr').innerHTML='<p>Face up on your rack:</p>'+groups('3b 3b 3b');$('#xm').textContent='X hand: say “Call”, take the tile and lay all three face up. Then discard one tile.'};
+  $('#xcb').onclick=()=>{$('#xr').innerHTML='<p>Still hidden in your hand:</p>'+groups('3b 3b');$('#xm').textContent='C hand: let it go. You have to draw the third 3 Bam, or a joker, from the wall yourself.'};
+  $('#xs').onclick=start;start();
+}
+
+const JL=[
+ ['FFF <g>2025</g> <r>3333</r> 555','F F F|2b WD 2b 5b|3c 3c 3c 3c|5d 5d 5d'],
+ ['333 NEWS <g>55</g> <r>777 99</r>','3d 3d 3d|N E W S|5b 5b|7c 7c 7c|9c 9c'],
+ ['333 000 <r>4444 5555</r>','3b 3b 3b|WD WD WD|4c 4c 4c 4c|5c 5c 5c 5c']];
+function jokers(){
+  let a=0;
+  const show=()=>{
+    const gs=JL[a][1].split('|').map(g=>g.split(' ')),good=g=>g.length>2&&g.every(c=>c===g[0]),need=gs.filter(good).length,found=new Set();
+    $('#jl').innerHTML=JL[a][0];
+    $('#jt').innerHTML=`<div class="row">${gs.map((g,i)=>`<div class="group" data-g="${i}">${g.map(c=>tile(c,0,'','button')).join('')}</div>`).join('')}</div>`;
+    $('#jp').textContent=`Line ${a+1} of ${JL.length}. Joker groups found: 0 of ${need}`;
+    $('#jm').innerHTML='<p>Tap any tile to try swapping in a joker.</p>';
+    $('#jn').textContent=a<JL.length-1?'Next line':'Start over';
+    $('#jt').onclick=e=>{
+      const t=e.target.closest('.tile');if(!t||t.dataset.c==='J')return;
+      const i=+t.parentNode.dataset.g,g=gs[i],n=name(g[0]);
+      if(good(g)){
+        found.add(i);t.outerHTML=tile('J',0,'new','button');
+        $('#jp').textContent=`Line ${a+1} of ${JL.length}. Joker groups found: ${found.size} of ${need}`;
+        $('#jm').innerHTML=`<div class="verdict good">✓ Yes</div><p>This is a group of ${g.length} matching tiles (${n}), so a joker can stand in.${found.size===need?' <b>You found every joker group on this line!</b>':''}</p>`;
+      }else{
+        t.classList.remove('shake');void t.offsetWidth;t.classList.add('shake');
+        $('#jm').innerHTML=`<div class="verdict bad">✗ No joker here</div><p>${g.length===2?`This is a pair (${n}, ${n}). Pairs need two real tiles.`:`These are ${g.length} different singles: ${g.map(name).join(', ').replace('White','Soap')}. They’re printed together, but they don’t match, so each one must be the real tile.`}</p>`;
+      }
+    };
+  };
+  $('#jn').onclick=()=>{a=(a+1)%JL.length;show()};show();
+}
+
+const MINT='#bfe3cf',NAVY='#22313f';
+// ---- Animated table. Each part has at(u): the table's state when the part is u (0 to 1) finished. ----
+const DARK='#241c0c',GOLD='#f2bd55',NAMES=['You','Player on your right','Player across','Player on your left'];
+const ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const rc=(x,y,w,h,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="${f}" stroke="${NAVY}" stroke-width="1" ${e}/>`;
+const lab=(x,y,t,s=17,e='')=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="700" fill="${DARK}" ${e}>${t}</text>`;
+const pic=(c,x,y,w,h,f='#fff')=>rc(x,y,w,h,f)+`<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 60 80">${art(c)}</svg>`;
+// Wall stacks are numbered from the right end of your wall, in the order they get used
+const stack=i=>{const s=i/19|0,n=i%19;return[[473-n*18,496,18,26],[118,473-n*18,26,18],[149+n*18,118,18,26],[496,149+n*18,26,18]][s]};
+const seat=(p,t)=>[[144+t*25,541,24,32],[549,472-t*25,26,24],[472-t*25,65,24,26],[65,144+t*25,26,24]][p];
+const slot=j=>[238+j%5*34,262+(j/5|0)*44,30,40];
+const drawn=j=>j<1?34:35+((j-1)/2|0);
+const MOVES=[...Array.from({length:12},(_,m)=>[m%4,[8+2*m,9+2*m],4]),[0,[32],1],[1,[32],1],[2,[33],1],[3,[33],1],[0,[34],1]];
+const dealt=k=>{const n=[0,0,0,0];MOVES.slice(0,k).forEach(m=>n[m[0]]+=m[2]);return n};
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,1],[-1,1],[1,-1]],5:[[-1,-1],[1,1],[-1,1],[1,-1],[0,0]],6:[[-1,-1],[1,1],[-1,1],[1,-1],[-1,0],[1,0]]};
+const tumble=u=>{const n=u*30|0;return[n*5%6+1,(n*7+3)%6+1]};
+const loose=(i,s)=>{const a=i*2.4+(1-s)*(i%2?3.5:-2.5),d=10.5*Math.sqrt(i)*(1+.3*Math.sin(9*s+i)*(1-s));return[320+Math.cos(a)*d,320+Math.sin(a)*d,i*47%180+(1-s)*220]};
+const near=[[320,478],[452,300],[320,176],[188,300]];
+function drawTable(S){
+  const k=S.k||0,n=S.n||dealt(k),hand=S.hand||null;
+  let o=`<rect x="4" y="4" width="632" height="632" rx="16" fill="#b8954f"/><circle cx="320" cy="320" r="135" fill="none" stroke="#2a2418" stroke-width="4"/>`;
+  [[130,539,380,38],[539,130,38,380],[130,63,380,38],[63,130,38,380]].forEach((r,i)=>o+=`<rect x="${r[0]}" y="${r[1]}" width="${r[2]}" height="${r[3]}" rx="6" fill="${['#e2504a','#35a79c','#d9c93a','#5b8fd1'][i]}" stroke="${S.hl===i?'#fff':'none'}" stroke-width="5"/>`);
+  [[320,612,0],[606,320,90],[320,44,0],[34,320,-90]].forEach((r,i)=>{const c=i===0&&hand?hand.length+(S.exp||[]).length:n[i];o+=lab(r[0],r[1],`${NAMES[i]}${i===0&&S.east?' (East)':''}${c?`: ${c} tiles`:''}`,20,`transform="rotate(${r[2]} ${r[0]} ${r[1]})"`)});
+  if(S.tiles)o+=S.tiles.map(([x,y,a,f])=>rc(-9,-13,18,26,f||MINT,`transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"`)).join('');
+  if(S.wall!==false){
+    const left=Array(76).fill(2);MOVES.slice(0,k).forEach(m=>m[1].forEach(s=>left[s]-=m[2]/m[1].length));for(let j=0;j<(S.draws||0);j++)left[drawn(j)]--;
+    const a=S.aside||0,R=S.roll||8,next=S.next?drawn(S.draws||0):S.start?R:-1;
+    for(let i=0;i<76;i++){
+      if(!left[i])continue;let[x,y,w,h]=stack(i);if(i<R){x+=22*a;y+=14*a}
+      if(left[i]>1)o+=rc(x+2,y+3,w,h,'#fff');
+      o+=rc(x,y,w,h,i<(S.count||0)||i===next||(S.start&&i===R+1)?GOLD:MINT);
+      if(i<(S.count||0))o+=lab(x+9,y+18,i+1,13);
+    }
+  }
+  if(S.start){const x=(8-(S.roll||8))*18;o+=lab(290+x,474,'Start here',16)+line(`M${322+x} 478L${330+x} 491M${319+x} 489L${330+x} 491L${333+x} 480`,DARK,3)}
+  if(S.next){const[x,y,w,h]=stack(drawn(S.draws||0));o+=lab(x+w+40,y+14,'← next tile',14)}
+  if(S.dice)S.dice.forEach((v,i)=>{const x=285+i*70,y=S.discards?0:320;o+=`<rect x="${x-24}" y="${y-24}" width="48" height="48" rx="9" fill="#1f74a8"/>`+PIPS[v].map(c=>`<circle cx="${x+c[0]*11}" cy="${y+c[1]*11}" r="4.5" fill="#fff"/>`).join('')});
+  (S.rolls||[]).forEach((v,p)=>{const[x,y]=near[p];o+=`<circle cx="${x}" cy="${y-6}" r="22" fill="${S.east&&p===0?GOLD:'#fff'}" stroke="${DARK}" stroke-width="2"/>`+lab(x,y+2,v,22)});
+  if(S.mid)o+=lab(320,S.midY||380,S.mid,19);
+  for(let p=0;p<4;p++){
+    if(p===0&&hand){
+      const e=S.exp||[];
+      e.forEach((c,t)=>{const[x,y,w,h]=seat(0,t);o+=pic(c,x,y-16,w,h,GOLD)});
+      hand.forEach((c,t)=>{const[x,y,w,h]=seat(0,t+e.length);o+=pic(c,x,y,w,h,S.pick&&S.pick===c?GOLD:'#fff')});
+    }else for(let t=0;t<n[p];t++){const[x,y,w,h]=seat(p,t);o+=p===0&&t<(S.faces||0)?pic(HAND[t],x,y,w,h):rc(x,y,w,h,MINT)}
+  }
+  (S.discards||[]).forEach((c,j)=>{const[x,y,w,h]=slot(j);o+=pic(c,x,y,w,h,S.want===j?GOLD:'#fff')});
+  (S.fly||[]).forEach(([a,b,f,c])=>{const v=a.map((q,i)=>q+(b[i]-q)*ease(f));o+=c?pic(c,...v,GOLD):rc(...v,GOLD)});
+  if(S.arrow)o+=line('M400 440Q455 420 462 365M452 377L462 363L472 377',DARK,4)+lab(396,462,'turns go this way',16);
+  if(S.say){const[x,y]=near[S.say[0]],w=S.say[1].length*10+26;o+=`<rect x="${x-w/2}" y="${y-24}" width="${w}" height="32" rx="14" fill="#fff" stroke="${DARK}" stroke-width="2"/>`+lab(x,y-2,S.say[1])}
+  return o;
+}
+function table(PARTS){
+  let part=0,timer=0;const box=$('#st');
+  const show=()=>{
+    clearInterval(timer);const s=PARTS[part];
+    $('#sh').textContent=`Part ${part+1} of ${PARTS.length}: ${s.t}`;$('#sc').innerHTML=s.c;
+    $('#sb').disabled=!part;$('#sn').textContent=part<PARTS.length-1?'Show next part':'Start over';
+    const end=()=>{fi=0;box.innerHTML=drawTable(s.at(1))};
+    if(matchMedia('(prefers-reduced-motion:reduce)').matches){end();return}
+    const t0=performance.now(),tick=()=>{
+      if(!box.isConnected){clearInterval(timer);return}
+      const u=(performance.now()-t0)/s.ms;if(u>=1){clearInterval(timer);end();return}
+      fi=0;box.innerHTML=drawTable(s.at(u));
+    };
+    tick();timer=setInterval(tick,33);
+  };
+  const to=n=>{part=n;show();$('#sh').scrollIntoView()};
+  $('#sn').onclick=()=>to((part+1)%PARTS.length);$('#sb').onclick=()=>to(part-1);$('#sr').onclick=()=>to(part);show();
+}
+const tableBox=()=>`<div class="quiz"><b id="sh"></b><p id="sc" class="sc" aria-live="polite"></p><button id="sb">Back one part</button> <button id="sr">Replay</button> <button id="sn">Show next part</button><svg id="st" viewBox="0 0 640 640" role="img" aria-label="Table seen from above"></svg></div>`;
+
+const HAND='2b 2b 4b 4b 9b 1c 6c 7c 8c 8c 3d 5d F J'.split(' ');
+const deal=(t,c,a,b)=>({t,c,ms:(b-a)*950,at:u=>{
+  if(u>=1)return{k:b,aside:1,east:1};
+  const x=u*(b-a),m=a+(x|0),[p,ss]=MOVES[m],had=dealt(m)[p];
+  return{k:m,aside:1,east:1,hl:p,fly:ss.map((s,i)=>[stack(s),seat(p,had+i),(x%1)*1.4])};
+}});
+const SETUP=[
+ {t:'Mix the tiles',c:'Put all 152 tiles in the middle, <b>face down</b> (green backs up), and mix them.',ms:3200,
+  at:u=>({wall:false,tiles:Array.from({length:152},(_,i)=>[...loose(i,ease(u)),i%3===0&&u*3200<300+i*5?'#fff':MINT])})},
+ {t:'Build four walls',c:'Each player lines up <b>19 tiles side by side, face down</b>, in front of their rack. Then they put a second layer on top. The four walls make a square.',ms:4600,
+  at:u=>u>=1?{mid:'19 long, 2 high',midY:484}:{wall:false,tiles:Array.from({length:152},(_,i)=>{const s=i%76,top=i>75,[x,y,w,h]=stack(s),a=loose(i,1),k=ease((u*4600-(top?2300:100)-s%19*85)/550),o=top?0:1;return[a[0]+(x+w/2+2*o-a[0])*k,a[1]+(y+h/2+3*o-a[1])*k,a[2]+((w>h?90:0)-a[2])*k]})}},
+ {t:'Choose who is East',c:'Everyone rolls the dice. The highest roll is <b>East</b>, who deals and goes first. Here you roll a 9, so it’s you.',ms:5200,
+  at:u=>{const D=[[4,5],[2,3],[3,4],[1,3]],R=[9,5,7,4];if(u>=1)return{rolls:R,east:1,hl:0,mid:'You are East',midY:326};const x=u*4,p=x|0,f=x%1;return{hl:p,dice:f<.55?tumble(f):D[p],rolls:R.slice(0,f<.6?p:p+1)}}},
+ {t:'Roll to find the starting spot',c:'East rolls again. This roll decides <b>where in the wall dealing starts</b>. It’s like cutting a deck of cards, so nobody can plan who gets what. You roll 3 + 5 = <b>8</b>.',ms:2000,
+  at:u=>u<.65?{east:1,hl:0,dice:tumble(u)}:{east:1,hl:0,dice:[3,5],mid:'3 + 5 = 8'}},
+ {t:'Count 8 stacks',c:'A <b>stack</b> is two tiles, one on top of the other. Start at the <b>right end of your own wall</b> and count 8 stacks toward the left.',ms:4800,
+  at:u=>{const c=Math.min(8,Math.ceil(u*9));return{east:1,count:c,mid:c?`Count: ${c}`:'',midY:326}}},
+ {t:'Slide those 8 aside',c:'Push those 8 stacks a little out of line, leaving a gap. <b>Nobody takes them yet.</b> They’ll be the last tiles used.',ms:1800,
+  at:u=>({east:1,count:8,aside:ease(u*1.2)})},
+ {t:'Dealing starts at the gap',c:'The first tiles dealt are the ones <b>just left of the gap</b>, shown in gold. From here, the wall is used up toward the left.',ms:1600,
+  at:u=>({east:1,aside:1,start:u>=1||(u*6|0)%2})},
+ {t:'What if you rolled something else?',c:'The roll <b>only moves the starting spot</b>. Watch an 11, then a 3: a different number of stacks slides aside, and that’s all that changes. Everyone still gets the same number of tiles. (We’ll go back to our 8 for the deal.)',ms:7000,
+  at:u=>{const v=u<.5?11:3,x=u<.5?u*2:u*2-1,c=Math.min(v,Math.ceil(x*2.2*v));return{east:1,roll:v,count:c,aside:u>=1?1:ease((x-.5)*5),start:u>=1||x>.7,dice:v===11?[5,6]:[1,2],mid:`Roll of ${v}`}}},
+ deal('You take the first 4','East goes first. Take 2 stacks, which is <b>4 tiles</b>, and put them by your rack.',0,1),
+ deal('Everyone else takes 4','Next is the player on your <b>right</b>, then across, then left. They each take the <b>next 4 tiles in line</b>, even though that’s your wall. Nobody takes from their own wall in particular.',1,4),
+ deal('Second round: 4 more each','Same order again. When your wall runs out, <b>go around the corner</b> and keep taking from the wall on your left. Everyone has 8.',4,8),
+ deal('Third round: 4 more each','One more time. Everyone has 12.',8,12),
+ deal('One more each','Now everyone takes a <b>single tile</b>, in the same order. Everyone has 13.',12,16),
+ deal('East takes one extra','East takes <b>1 more</b>, for 14. That’s because East goes first, so this counts as East’s first draw.',16,17),
+ {t:'Stand up your tiles',c:'Stand your tiles on your rack with the <b>pictures facing you</b>. Everyone else sees only green backs. Sort them however you like.',ms:2600,
+  at:u=>({k:17,aside:1,east:1,faces:u>=1?14:u*15|0})},
+ {t:'Ready to play',c:'The rest of the wall is the <b>draw pile</b>. The next tile always comes from the gold spot, whoever’s turn it is. Turns pass to the <b>right</b>.',ms:1600,
+  at:u=>({k:17,aside:1,east:1,faces:14,next:u>=1||(u*6|0)%2,arrow:1})}];
+
+// Steps shown after the deal. b is the table before the action.
+const less=(h,c)=>{const a=[...h];a.splice(a.indexOf(c),1);return a};
+const W0={k:17,aside:1,east:1};
+const toss=(t,c,b,p,code,more={})=>({t,c,ms:2200,at:u=>{
+  const h=p?b.hand:less(b.hand,code),n=b.n.map((v,i)=>i===p&&p?v-1:v),from=p?seat(p,b.n[p]-1):seat(0,b.hand.indexOf(code)+(b.exp||[]).length),j=b.discards.length;
+  if(u<.25)return{...W0,...b,hl:p,pick:p?'':code};
+  if(u<.75)return{...W0,...b,hand:h,n,hl:p,fly:[[from,slot(j),(u-.25)*2,code]],say:[p,`Says “${name(code)}”`]};
+  return{...W0,...b,hand:h,n,hl:p,discards:[...b.discards,code],say:[p,`Says “${name(code)}”`],...more};
+}});
+const take=(t,c,b,p,code)=>({t,c,ms:2000,at:u=>{
+  if(u<.3)return{...W0,...b,hl:p,next:1};
+  const d=b.draws+1,to=seat(p,p?b.n[p]:b.hand.length+(b.exp||[]).length);
+  if(u<.9)return{...W0,...b,draws:d,hl:p,fly:[[stack(drawn(b.draws)),to,(u-.3)/.55]]};
+  return{...W0,...b,draws:d,hl:p,n:b.n.map((v,i)=>i===p&&p?v+1:v),hand:p?b.hand:[...b.hand,code],pick:p?'':code};
+}});
+const chain=(t,c,list)=>({t,c,ms:list.reduce((n,x)=>n+x.ms,0),at:u=>{const T=list.reduce((n,x)=>n+x.ms,0);let x=u*T;for(const q of list){if(x<q.ms)return q.at(x/q.ms);x-=q.ms}return list[list.length-1].at(1)}});
+const H1=less(HAND,'7c');
+const TURNS=[
+ toss('East discards first','You’re East, so you already have 14 tiles. Say you’re collecting <b>2s, 4s, 6s and 8s</b>. A 7 Crak doesn’t help, so you put it <b>face up in the middle</b> and say its name. You’re down to 13.',{hand:HAND,n:[0,13,13,13],discards:[],draws:0},0,'7c'),
+ take('The next player draws','<b>Why draw?</b> To look for a tile they need. Your 7 Crak doesn’t finish a group for them, so they take the next tile from the wall instead. Now they have 14.',{hand:H1,n:[0,13,13,13],discards:['7c'],draws:0},1),
+ toss('Then they discard','<b>Why discard?</b> Every turn ends with 13 tiles, so one has to go. They keep the 13 most useful and throw out a 9 Dot. It can even be the tile they just drew.',{hand:H1,n:[0,14,13,13],discards:['7c'],draws:1},1,'9d'),
+ chain('It keeps going around','The player across draws and discards, then the player on your left. Each one is swapping a tile they don’t want for a chance at one they do.',[
+  take('','',{hand:H1,n:[0,13,13,13],discards:['7c','9d'],draws:1},2),toss('','',{hand:H1,n:[0,13,14,13],discards:['7c','9d'],draws:2},2,'2d'),
+  take('','',{hand:H1,n:[0,13,13,13],discards:['7c','9d','2d'],draws:2},3),toss('','',{hand:H1,n:[0,13,13,14],discards:['7c','9d','2d'],draws:3},3,'3c')]),
+ take('Your turn: draw','It’s your turn again. Take the next tile from the wall. It’s a 4 Bam, and you’re collecting 4s, so <b>keep it</b>.',{hand:H1,n:[0,13,13,13],discards:['7c','9d','2d','3c'],draws:3},0,'4b'),
+ toss('Your turn: discard','You have 14 again, so one must go. A 1 Crak doesn’t fit 2, 4, 6, 8. Your hand just got <b>one tile better</b>. This repeats until somebody wins or the wall runs out.',{hand:[...H1,'4b'],n:[0,13,13,13],discards:['7c','9d','2d','3c'],draws:4},0,'1c')];
+const H2='2b 2b 4b 4b 4b 6c 8c 8c 9b 3d 5d F J'.split(' '),D2=['7c','9d','2d','3c','1c','7b'],H3=H2.filter(c=>c!=='8c');
+const CALLS=[
+ toss('Someone discards a tile you want','You have two 8 Craks and need three. The player <b>across</b> from you discards an 8 Crak.',{hand:H2,n:[0,13,14,13],discards:D2,draws:6,pick:'8c'},2,'8c',{want:6,pick:'8c'}),
+ {t:'Say “Call!”',c:'You don’t wait for your turn. Say <b>“Call!”</b> and take the tile from the middle.',ms:2400,at:u=>{const b={...W0,hand:H2,n:[0,13,13,13],draws:6,hl:0,pick:'8c',say:[0,'Call!']};return u<.4?{...b,discards:[...D2,'8c'],want:6}:u<1?{...b,discards:D2,fly:[[slot(6),seat(0,13),(u-.4)/.5,'8c']]}:{...b,discards:D2,hand:[...H2,'8c']}}},
+ {t:'Lay the group face up',c:'Put all three 8 Craks <b>face up on top of your rack</b>, where everyone can see them. They stay there for the rest of the game.',ms:1500,at:u=>u<.4?{...W0,hand:[...H2,'8c'],n:[0,13,13,13],draws:6,discards:D2,hl:0,pick:'8c'}:{...W0,hand:H3,exp:['8c','8c','8c'],n:[0,13,13,13],draws:6,discards:D2,hl:0}},
+ toss('Discard one','You didn’t draw from the wall, because the called tile took its place. Discard one as usual, and you’re back to 13.',{hand:H3,exp:['8c','8c','8c'],n:[0,13,13,13],discards:D2,draws:6},0,'5d'),
+ {t:'Someone gets skipped',c:'The player on your <b>left</b> would have been next, but your call jumped ahead of them. Play carries on from <b>you</b>, so the player on your <b>right</b> goes now.',ms:4200,at:u=>{const b={hand:less(H3,'5d'),exp:['8c','8c','8c'],n:[0,13,13,13],discards:[...D2,'5d'],draws:6};return u<.45?{...W0,...b,hl:3,say:[3,'Skipped']}:{...take('','',b,1).at(Math.min(1,(u-.45)/.55)),arrow:0}}}];
+const facing=()=>{
+  const lay=(x,y)=>`<rect x="${x}" y="${y}" width="36" height="24" rx="4" fill="${MINT}"/><rect x="${x}" y="${y+8}" width="36" height="16" fill="${NAVY}"/><rect x="${x}" y="${y+12}" width="36" height="13" rx="3" fill="#fff"/>`;
+  const wall=[0,1,2,3,4].map(i=>lay(10+i*38,24)+lay(10+i*38,51)).join('');
+  const up=['2b','4b','8c','N'].map((c,i)=>`<rect x="${18+i*44}" y="6" width="42" height="56" rx="5" fill="#fff"/><svg x="${18+i*44}" y="6" width="42" height="56" viewBox="0 0 60 80">${art(c)}</svg>`).join('');
+  const back=[0,1,2,3].map(i=>`<rect x="${18+i*44}" y="6" width="42" height="56" rx="5" fill="${MINT}" stroke="${NAVY}"/>`).join('');
+  const rack=c=>`<rect x="6" y="56" width="192" height="24" rx="5" fill="${c}"/>`;
+  const f=(t,s,p)=>`<div class="hand"><b>${t}</b><svg class="fig" viewBox="0 0 204 84">${s}</svg><p>${p}</p></div>`;
+  return `<div class="cols">${f('In the wall: face down',wall,'Two layers, green backs on top. Nobody can see what they are.')}${f('On your rack: what you see',up+rack('#e2504a'),'Tiles stand up with the pictures toward you.')}${f('On your rack: what others see',back+rack('#e2504a'),'Only the green backs.')}${f('In the middle: face up',['5d','1c','E'].map((c,i)=>`<rect x="${30+i*50}" y="8" width="45" height="60" rx="5" fill="#fff"/><svg x="${30+i*50}" y="8" width="45" height="60" viewBox="0 0 60 80">${art(c)}</svg>`).join(''),'Tiles players have finished with. Everyone can see them.')}</div>`;
+};
+
+const PAIRS={b:['GD','Bams','Bamboo is green, so Bams go with the Green dragon. In this set, it’s printed blue.'],c:['RD','Craks','Crak numbers are pink, and so is their dragon, which is called Red.'],d:['WD','Dots','A dot is round like a 0, and the Soap is the 0.']};
+function drill(){
+  let suit='',ask=0,streak=0,best=0;
+  const pick=x=>x[Math.random()*x.length|0];
+  const next=()=>{
+    suit=pick([...'bcd'].filter(s=>s!==suit));ask=Math.random()<.6?0:1;
+    $('#dq').innerHTML=ask?`<p><b>Which suit goes with this dragon?</b></p>${groups(PAIRS[suit][0],'nolabel')}`:`<p><b>Which dragon goes with this tile?</b></p>${groups((1+Math.random()*9|0)+suit)}`;
+    $('#da').innerHTML=(ask?['5b','5c','5d']:['GD','RD','WD']).map(c=>tile(c,0,'','button')).join('');$('#dm').innerHTML='';$('#dn').hidden=true;
+  };
+  const score=()=>{$('#ds').textContent=`In a row: ${streak}. Best: ${best}.${best>=5?' You’ve got it!':' Try for 5.'}`};
+  $('#da').onclick=e=>{
+    const t=e.target.closest('.tile');if(!t||!$('#dn').hidden)return;
+    const c=t.dataset.c,got=ask?c[1]:Object.keys(PAIRS).find(s=>PAIRS[s][0]===c),ok=got===suit;
+    streak=ok?streak+1:0;best=Math.max(best,streak);score();
+    const right=[...$('#da').children].find(b=>b.dataset.c===(ask?'5'+suit:PAIRS[suit][0]));right.classList.add('new');
+    $('#dm').innerHTML=`<div class="verdict ${ok?'good':'bad'}">${ok?'✓ Right!':'✗ Not that one. The right one is outlined.'}</div><p>${PAIRS[suit][2]}</p>`;$('#dn').hidden=false;
+  };
+  $('#dn').onclick=next;score();next();
+}
+const owed=(v,self,clean)=>['right','across','left'].map(p=>v*(self||p==='left'?2:1)*(clean?2:1));
+function pay(){
+  const s={v:25,self:0,clean:0};
+  const show=()=>{
+    document.querySelectorAll('#pay [data-k]').forEach(b=>b.classList.toggle('sel',s[b.dataset.k]===+b.dataset.v));
+    const o=owed(s.v,s.self,s.clean);
+    $('#po').innerHTML=`<div class="pays">${['Right','Across','Left'].map((n,i)=>`<div><span class="count">${n} pays</span><b>${o[i]}</b></div>`).join('')}<div class="tot"><span class="count">You collect</span><b>${o[0]+o[1]+o[2]}</b></div></div><p>${s.self?'Nobody gave you the winning tile, so everyone pays double.':'The player on your left discarded the winning tile, so they pay double.'}${s.clean?' You used no jokers, so everything doubles again.':''}</p>`;
+  };
+  $('#pay').onclick=e=>{const b=e.target.closest('[data-k]');if(b){s[b.dataset.k]=+b.dataset.v;show()}};show();
+}
+// k is a fixed id for saved quiz scores, so steps can be reordered safely.
+const PAGES=[
+{k:0,t:'The goal: finish one 14-tile hand',h:()=>`<p>In Rummikub you can make any sets you like. Here, <b>all your tiles together must match one line</b> on your card. The first player to complete a line says “Mahjong!” and wins.</p>${groups(STARTERS[0][2])}<p>This made-up example is four 2s, three 4s, three 6s and four 8s.</p><p>Tiles in a group must be <b>identical</b>. Three 4 Dots is a group. A 4 Dot, 4 Bam and 4 Crak is not.</p>`,
+ q:[{q:'Which of these is a proper group of three?',o:['5 Bam, 5 Bam, 5 Bam','5 Bam, 5 Crak, 5 Dot'],a:0,w:'Groups are identical tiles: same number and same suit. This is the first Rummikub habit to drop.'}]},
+{k:1,t:'Meet the tiles',h:()=>{fi=0;return `<p>These drawings are based on one particular set, so <b>yours may look different</b>. Many sets use bamboo sticks for Bams, circles for Dots, a bird on the 1 Bam and an empty frame for the white dragon. Here, all three suits use pink, blue and green, so tell them apart by shape, not color.</p><h2>Three suits, 1 to 9 (four of each tile)</h2><div class="cols"><div><p><b>Bams</b> are leaves. The 1 is one big pink leaf.</p>${groups('1b 2b 3b 4b 5b 6b 7b 8b 9b')}</div><div><p><b>Dots</b> are starbursts. The 1 is one big pink burst.</p>${groups('1d 2d 3d 4d 5d 6d 7d 8d 9d')}</div><div><p><b>Craks</b> have a Chinese number and a blue sprig.</p>${groups('1c 2c 3c 4c 5c 6c 7c 8c 9c')}</div><div><p><b>Winds and dragons</b> (four of each). The pink dragon is Red, the blue one is Green, and the framed P is White, also called “Soap”.</p>${groups('N E W S|RD GD WD')}</div><div><p><b>Flowers</b> (eight). Flowers, vases and the teapot all count as the same tile.</p>${groups('F F F F F F F F')}</div><div><p><b>Jokers</b> are the blue lions. They’re wild, with limits we’ll cover later.</p>${groups('J')}</div></div><h2>Before you play, set aside</h2><ul><li><b>Any blank white tiles.</b> They’re spares, not white dragons.</li><li><b>Any jokers beyond 8.</b> Some sets come with extras.</li></ul><p>That should leave <b>152 tiles</b>.</p>`},
+ q:[{q:'What is this tile?',s:'1b',nolabel:1,o:['A flower','1 Bam','Red dragon'],a:1,w:'The big pink leaf is the 1 Bam. Many other sets use a bird here.'},{q:'Which one is the white dragon?',o:['A blank tile','The framed P'],a:1,w:'The framed P is the white dragon. Blanks stay out of the game.'},{q:'Do these two match?',s:'F F',o:['Yes','No'],a:0,w:'All eight flowers are interchangeable, whatever the picture or number.'}]},
+{k:2,t:'Your card: one line is one hand',h:()=>`<p>You play with a card that lists the winning hands. The best-known one comes from the National Mah Jongg League, which publishes a new card every year. <b>The example lines in this tutorial are made up for practice</b>, so use your own card when you play.</p><p>Each line on the card shows all 14 tiles of a winning hand. The spaces split it into groups.</p><div class="card"><g>2222 444</g> <r>666 8888</r></div><p>Read it as: four 2s, three 4s, three 6s, four 8s.</p><p class="count">Your card also prints a letter and number at the end of each line, like X25. Ignore those for now.</p><h2>Each group size has a name</h2><div class="cols"><div><p><b>Pair:</b> 2 tiles</p>${groups('4d 4d')}</div><div><p><b>Pung:</b> 3 tiles</p>${groups('4d 4d 4d')}</div><div><p><b>Kong:</b> 4 tiles</p>${groups('4d 4d 4d 4d')}</div><div><p><b>Quint:</b> 5 tiles. There are only four 4 Dots, so you need a joker.</p>${groups('4d 4d 4d 4d J')}</div></div>`,
+ q:[{q:'The card says 8888. What is that group called?',o:['Pair','Pung','Kong'],a:2,w:'Four matching tiles make a kong.'},{q:'How would the card show this group?',s:'6c 6c 6c',o:['666','6666','66'],a:0,w:'Three 6s is 666, a pung.'}]},
+{k:3,t:'Your card: ink colors',run:card(0),h:()=>`<p><b>Ink color tells you “same suit” or “different suit”.</b> It never tells you which suit. You choose.</p>${demo()}<h2>Can these tiles make that line?</h2><div class="cols">${ex(1,'2b 2b 2b 2b|4b 4b 4b|6d 6d 6d|8d 8d 8d 8d','Bams for the green part and Dots for the red part.')}${ex(0,'2b 2b 2b 2b|4c 4c 4c|6d 6d 6d|8d 8d 8d 8d','The 2s and 4s are both green, so they must share a suit.')}</div>`,
+ q:[{q:'A line is printed in green and red. Can you make it with Dots and Craks?',o:['Yes','No'],a:0,w:'Two ink colors just mean two different suits. Any two will do.'},{q:'A line uses green, red and black numbers. How many suits do you need?',o:['One','Two','Three'],a:2,w:'Three ink colors mean three different suits.'}]},
+{k:4,t:'Your card: what you can change',run:card(1),h:()=>`<p>The words in parentheses tell you what you can change. <b>If they don’t say you can change the numbers, use the numbers printed.</b></p>${demo()}<h2>Can these tiles make that line?</h2><div class="cols">${ex(1,'3c 3c 3c 3c|4c 4c 4c|5c 5c 5c|6c 6c 6c 6c','3, 4, 5, 6 are four numbers in a row.')}${ex(0,'1c 1c 1c 1c|3c 3c 3c|5c 5c 5c|7c 7c 7c 7c','These numbers skip, so they aren’t consecutive.')}${ex(0,'3c 3c 3c|4c 4c 4c 4c|5c 5c 5c 5c|6c 6c 6c','Right numbers, wrong shape. The groups must go 4, 3, 3, 4.')}</div>`,
+ q:[{q:'Another line says “These Nos. Only”. Can you slide its numbers up?',o:['Yes','No'],a:1,w:'“Nos.” means numbers. For that line, use exactly the ones printed.'},{q:'A line shows 111 with “Any Like Numbers”. Could you use 777?',o:['Yes','No'],a:0,w:'“Like” means the same number. If you use 7s, use them everywhere the line shows a 1.'}]},
+{k:5,t:'Your card: letters, zero and dragons',h:()=>`<div class="cols"><div><h2>F is a flower</h2><p>FF is any two flowers.</p>${groups('F F')}</div><div><h2>N, E, W, S are winds</h2><p>NEWS is one of each.</p>${groups('N E W S')}</div></div><h2>0 is the Soap</h2><p>Number tiles only go from 1 to 9, so there is no 0 tile. When the card shows a 0, use the <b>Soap</b>: the white dragon, which is the framed P in these drawings.</p>${groups('WD')}<p>Cards often have hands with the year in them. These examples use 2025, and <b>your card will show its own year</b>. The 2s and the 5 come from one suit you choose. The Soap has no suit, so it’s the 0 whichever suit you pick:</p><div class="cols"><div><p><b>2025 using Bams</b></p>${groups('2b WD 2b 5b')}</div><div><p><b>2025 using Craks</b></p>${groups('2c WD 2c 5c')}</div></div><h2>D is a dragon, and each suit has its own</h2>${groups('5b GD|5c RD|5d WD')}<p>Bams go with the blue dragon (Green). Craks go with the pink dragon (Red). Dots go with the white dragon. The next step has tricks for remembering these.</p>`,
+ q:[{q:'A line needs a dragon that matches your Craks. Which one?',s:'RD|GD|WD',nolabel:1,o:['Pink dragon','Blue dragon','Framed P'],a:0,w:'Craks go with the pink dragon, which is called Red.'},{q:'Is this a correct 2025?',s:'2d WD 2d 5d',o:['Yes','No'],a:0,w:'The 2s and the 5 are all Dots, and the white dragon is the zero.'},{q:'Is this a correct 2025?',s:'2b WD 2c 5b',o:['Yes','No'],a:1,w:'The numbers in one 2025 share a suit. Here, one 2 is a Crak.'}]},
+{k:16,t:'Your card: which dragon goes with which suit',run:()=>{card(2)();drill()},h:()=>`<p>Some lines say “matching dragons”. That means each D must be the dragon that belongs to the suit beside it.</p><div class="cols"><div><h2>Craks and Red</h2>${groups('5c RD')}<p><b>Pink goes with pink.</b> Crak numbers are pink, and so is their dragon.</p></div><div><h2>Dots and White (Soap)</h2>${groups('5d WD')}<p><b>Dots go with zero.</b> A dot is round like a 0, and the Soap is the 0.</p></div><div><h2>Bams and Green</h2>${groups('5b GD')}<p><b>Bamboo is green.</b> In this set, the Green dragon is printed blue. It’s also simply the one left over.</p></div></div><p>So you only need to remember two: <b>pink with pink, dots with zero</b>. Bams get what’s left.</p><h2>Practice until it sticks</h2><div class="quiz"><span class="count" id="ds"></span><div id="dq"></div><div class="row" id="da"></div><div class="msg" id="dm" aria-live="polite"></div><button id="dn" hidden>Next one</button></div><h2>How it looks in a hand</h2>${demo()}<h2>Two color traps</h2><ul><li><b>Ink on the card:</b> a D printed in green ink doesn’t mean the Green dragon. Ink only shows which parts share a suit.</li><li><b>“Opp.” dragons:</b> these are the opposite. Use a dragon that <b>doesn’t</b> match the suit.</li></ul><p>If a line says “Any Dragon”, any of the three works.</p>`,
+ q:[{q:'Which dragon goes with Dots?',s:'GD|RD|WD',nolabel:1,o:['The blue one','The pink one','The framed P'],a:2,w:'Dots go with zero, and the framed P (Soap) is the 0.'},{q:'Which dragon goes with Bams?',s:'GD|RD|WD',nolabel:1,o:['The blue one','The pink one','The framed P'],a:0,w:'Bamboo is green, and the blue one is this set’s Green dragon.'},{q:'A line needs 777 D with a matching dragon. Is this right?',s:'7c 7c 7c GD',o:['Yes','No'],a:1,w:'These are Craks, so they need the pink dragon. Pink goes with pink.'},{q:'The card prints 333 D in green ink with “matching dragons”. You make your 3s in Craks. Which dragon do you need?',o:['Green, because the ink is green','Red, because Craks go with Red','Any dragon'],a:1,w:'Ignore the ink color. You chose Craks, so you need the Red dragon, which is the pink one.'},{q:'Your numbers are Dots and the line asks for an “Opp.” dragon. Which one can’t you use?',s:'GD|RD|WD',nolabel:1,o:['The blue one','The pink one','The framed P'],a:2,w:'The framed P matches Dots, so it isn’t an opposite dragon. Either of the others works.'}]},
+{k:6,t:'Your card: where jokers can go',run:jokers,h:()=>`<p>A joker can stand in for any tile, but only in a group of <b>3 or more matching tiles</b>.</p><div class="cols">${ex(1,'2c 2c J','222 is three matching tiles. The joker acts as the third 2.')}${ex(1,'WD WD J J','0000 is four matching Soaps. You can use more than one joker.')}${ex(0,'1d J','11 is only a pair, so it needs two real 1s.')}${ex(0,'2b J 2b 5b','2025 is four singles printed side by side. The 0 must be a real Soap.')}</div><div class="quiz"><span class="count" id="jp"></span><div class="card" id="jl"></div><div id="jt"></div><div class="msg" id="jm" aria-live="polite"></div><button id="jn">Next line</button></div><p><b>Quick test:</b> is the same number or letter printed three or more times in a row? If so, jokers are fine there. If not, use real tiles.</p>`,
+ q:[{q:'You’re making 2025 and still need the 0. Which of these tiles can you use?',s:'WD|J',nolabel:1,o:['Only the Soap (framed P)','Only the joker','Either one'],a:0,w:'The Soap is the only 0 tile. A joker can’t help here because the 0 in 2025 is a single tile, and jokers only work in groups of 3 or more.'},{q:'Your hand needs 0000. You have these. Is the group complete?',s:'WD WD J J',o:['Yes','No'],a:0,w:'0000 is four matching tiles, so jokers can fill in for the Soaps you’re missing.'},{q:'Your hand needs NEWS. You have these. Can the joker be the South?',s:'N E W J',o:['Yes','No'],a:1,w:'NEWS is four different singles. You need a real South.'}]},
+{k:9,t:'Set up the table',run:()=>table(SETUP),h:()=>`<p>This is your table from above. You’re at the bottom. Click through to watch the setup.</p>${tableBox()}<h2>Which way do the tiles face?</h2>${facing()}<h2>Two words to know</h2><ul><li><b>The wall</b> is the draw pile, like the pool in Rummikub but stacked neatly.</li><li><b>Your rack</b> holds your own tiles, just like in Rummikub.</li></ul><p>For your first game, you could lay everyone’s tiles face up so you can help each other.</p>`,
+ q:[{q:'Why does East get an extra tile?',o:['East goes first and has already drawn','East is the best player'],a:0,w:'Each turn starts by drawing a tile. East’s extra tile counts as the first draw.'},{q:'You’re building your wall. Which way do the tiles face?',o:['Face down','Face up','Standing up'],a:0,w:'Face down, green backs up, in two layers. Tiles only stand up on your rack.'},{q:'You’re East and have just taken your first 4 tiles. Who takes the next 4?',o:['The player on your left','The player on your right','You take 4 more'],a:1,w:'Dealing goes to the right, and so do turns.'}]},
+{k:11,t:'Your turn: draw one, discard one',h:()=>`<p>You start with 13 tiles that don’t match your card yet. <b>Each turn, you swap one tile to get closer to a winning hand:</b></p><ol><li><b>Draw:</b> take the next tile from the wall. You now have 14.</li><li><b>Discard:</b> choose a tile you don’t want, put it face up in the middle, and say its name out loud. You’re back to 13.</li></ol><p>Then the player on your <b>right</b> goes. The tiles in the middle are called <b>discards</b>.</p><h2>Can you take a discard instead of drawing?</h2><p>Sometimes. You can take only the <b>newest</b> discard, and only if it finishes a group or wins the game. Older ones are out of play. Otherwise, you draw from the wall. The next step shows how that works.</p>${tableBox()}<h2>Now you try</h2><p>You’re going for the practice line <b>1111 222 333 4444</b>. It can be any four numbers in a row, so you’re making 2222 333 444 5555 in Bams.</p><div id="rack" class="row"></div><button id="draw">Draw a tile</button><p class="msg" id="tm" aria-live="polite"></p>`,run:()=>{table(TURNS);turn()},q:[{q:'You drew a tile you don’t want. What do you do?',o:['Discard it','Put it back and draw again','Keep all 14 tiles'],a:0,w:'You can discard the tile you just drew. You get one draw per turn, then go back to 13.'},{q:'A 6 Bam was discarded three turns ago. Now you need it. Can you take it?',o:['Yes','No'],a:1,w:'Only the newest discard can ever be taken. Once the next player has drawn and discarded, older ones are out of play.'}]},
+{k:12,t:'Calling: taking someone’s discard',run:()=>table(CALLS),h:()=>`<p>When a tile is discarded, <b>anyone</b> can call it, even if it isn’t their turn. There are two reasons you can:</p><ul><li>It completes a group of <b>3 or more identical tiles</b> that your pattern needs.</li><li>It’s the <b>very last tile</b> you need to win. Then it can go anywhere, even in a pair.</li></ul>${tableBox()}<p class="count">Some hands on the card limit calling. The next step covers that.</p><p>You must call before the next player puts their drawn tile on their rack or discards. If two people want the tile, a winning call goes first. Otherwise, it goes to whoever would play next.</p>`,
+ q:[{q:'Someone discards a 6 Dot. Your pattern needs three, and you hold these two. Can you call?',s:'6d 6d',o:['Yes','No'],a:0,w:'It completes a group of three. Lay all three face up, then discard.'},{q:'Someone discards a 6 Bam. You hold these. Can you call it to make a run?',s:'4b 5b',o:['Yes','No'],a:1,w:'You can’t call for a run. This is the Rummikub habit that trips people up most.'},{q:'You need a pair of flowers and have one. Someone discards a flower, but you still need other tiles too. Can you call?',s:'F',o:['Yes','No'],a:1,w:'You can’t call for a pair unless that tile wins you the game.'},{q:'Same flower, but now it’s the last tile you need. Can you call?',s:'F',o:['Yes','No'],a:0,w:'Yes. That’s Mahjong, and you win!'}]},
+{k:7,t:'Your card: X or C at the end',run:xc,h:()=>`<p>Now for the letter and number at the end of each line, such as X25 or C30. The letter tells you <b>whether you can call discards</b> for that hand.</p><div class="cols"><div><h2>X: you can call</h2><p>Take discards to finish your groups as you go.</p></div><div><h2>C: draw it yourself</h2><p>Keep the hand hidden. You can only call the final tile that wins.</p></div></div><div class="quiz"><span class="count">Same tiles, two kinds of hand</span><div id="xr"></div><p class="msg" id="xm" aria-live="polite"></p><button id="xx">If it’s an X hand</button> <button id="xcb">If it’s a C hand</button> <button id="xs">Reset</button></div><h2>The number is what the hand is worth</h2><p>Harder hands are worth more. <b>For your first games, choose an X hand with a low number.</b></p>`,
+ q:[{q:'You’re building an X25 hand and need this kong. Someone discards another 8 Dot. Can you call it?',s:'8d 8d 8d',o:['Yes','No'],a:0,w:'It’s an X hand and the tile completes your kong. Call it and lay all four face up.'},{q:'You’re building a C30 hand and need three 6 Craks. Someone discards one, but you still need other tiles too. Can you call?',s:'6c 6c',o:['Yes','No'],a:1,w:'C hands can’t call along the way. Keep drawing.'},{q:'Same C30 hand, but now that 6 Crak is the last tile you need. Can you call?',s:'6c 6c',o:['Yes','No'],a:0,w:'The winning tile can always be called, even for a C hand. Mahjong!'}]},
+{k:8,t:'Pick your first hand',h:()=>`<p>On any card, a friendly first hand has two things:</p><ul><li><b>An X at the end</b>, so you can call discards.</li><li><b>No singles or pairs</b>, so jokers work in every group.</li></ul><h2>Three practice hands</h2><p>These are made up, but they show what to look for. Your card will have similar ones in its evens, consecutive and winds sections.</p>${handList()}<h2>How to choose</h2><ol><li>Sort your tiles by suit and number.</li><li>Find what you have most of: evens, numbers in a row, or winds.</li><li>Pick the line that already uses the most of your tiles.</li></ol><p>Now try it with these three racks.</p>`,
+ q:[{q:'Which kind of hand would you go for?',s:'2b 2b|4b 4b 4b|6c 6c|8c 8c 8c|J|N|5d',o:['Evens','Numbers in a row','Winds'],a:0,w:'All those evens fit 2222 444 666 8888. You already have 11 of the 14 tiles, counting the joker. Get rid of the North and the 5 Dot.'},{q:'Which kind of hand would you go for?',s:'5d 5d|6d 6d 6d|7d 7d|8d 8d 8d|J|1c|E',o:['Evens','Numbers in a row','Winds'],a:1,w:'5, 6, 7, 8 in one suit fits 1111 222 333 4444, moved up to 5. You have 11 of 14. Get rid of the 1 Crak and the East.'},{q:'Which kind of hand would you go for?',s:'N N N|E E|W W W|S S|J|4c|9b',o:['Evens','Numbers in a row','Winds'],a:2,w:'That fits NNN EEE WWWW SSSS. You have 11 of 14. Get rid of the 4 Crak and the 9 Bam.'}]},
+{k:10,t:'The Charleston: trade away what you don’t want',h:()=>`<p>This happens once, <b>after the tiles are dealt and before the first turn</b>. Everyone passes <b>3 unwanted tiles</b> face down at the same time. Do it three times: <b>right, across, left</b>.</p><div class="table" id="tbl"></div><button id="pass">Pass 3 tiles right</button><p><b>Never pass a joker.</b> Pick your 3 tiles before you look at the ones coming in.</p><p class="count">Full rules allow a second, optional round (left, across, right) if everyone agrees, then an optional swap of up to 3 tiles with the player across. Skip both in your first game.</p>`,run:charleston,
+ q:[{q:'You have no use for a joker. Can you pass it?',o:['Yes','No'],a:1,w:'Jokers can never be passed in the Charleston. You will want it anyway.'}]},
+{k:13,t:'Jokers during play: calling and swapping',h:()=>`<ul><li>Remember: jokers only go in groups of <b>3 or more</b> matching tiles.</li><li>They can <b>never</b> be used in a pair or as a single tile. NEWS and years like 2025 are made of singles, so no jokers there.</li><li>Quints need at least one joker, because there are only four of each numbered tile and wind.</li><li>A discarded joker can’t be called.</li></ul><h2>The joker swap</h2><p>If a face-up group on <b>anyone’s</b> rack has a joker, you can trade in the real tile and keep the joker. Do it on your turn, after drawing and before discarding.</p><div class="cols"><div><b>Another player’s face-up group</b><div class="row" id="ex"></div></div><div><b>Your tile</b><div class="row" id="mine"></div></div></div><button id="swap">Swap for the joker</button>`,run:swap,
+ q:[{q:'Your pattern needs a group of three 8 Craks. You hold these, and someone discards an 8 Crak. Can you call?',s:'8c J',o:['Yes','No'],a:0,w:'Your 8, the discarded 8 and the joker make a group of three.'},{q:'You have one flower and a joker. Does that count as your pair of flowers?',s:'F J',o:['Yes','No'],a:1,w:'No jokers in pairs. Protect your real pair tiles because they’re hard to replace.'}]},
+{k:15,t:'Mahjong! Winning, scoring and the next game',run:pay,h:()=>`<p>Say <b>“Mahjong!”</b> when all 14 of your tiles match one line on the card. The game stops right there, and <b>you win</b>.</p>${groups('2b 2b 2b 2b|4b 4b 4b|6c 6c 6c|8c 8c J J')}<p>This matches the practice line 2222 444 666 8888, so it’s a win. Your last tile can be one you draw, or one somebody just discarded.</p><h2>What happens next</h2><ol><li><b>Show your hand.</b> Lay all 14 tiles face up and point to the line on the card.</li><li><b>Everyone checks it.</b> Count the tiles, and check the suits and jokers.</li><li><b>Score it</b>, if you’re keeping score.</li><li><b>Start a new game.</b> Mix all the tiles and build new walls. The player on East’s <b>right</b> is the new East.</li></ol><p>If the wall runs out first, nobody wins and nobody scores. Just start the next game.</p><h2>How scoring works</h2><p>The number at the end of the line is what the hand is worth. An X25 hand is worth 25. <b>The other three players each pay the winner.</b> You can use points, chips or pennies. Try it:</p><div class="quiz" id="pay"><p>The hand is worth</p><div class="opts"><button data-k="v" data-v="25">25</button><button data-k="v" data-v="30">30</button><button data-k="v" data-v="40">40</button></div><p>Your winning tile</p><div class="opts"><button data-k="self" data-v="0">Left player discarded it</button><button data-k="self" data-v="1">I drew it from the wall</button></div><p>Jokers in your hand</p><div class="opts"><button data-k="clean" data-v="0">At least one</button><button data-k="clean" data-v="1">None</button></div><div id="po" aria-live="polite"></div></div><p class="count">Hands in the Singles and Pairs section don’t get the no-joker bonus, because they can never use jokers.</p><h2>How many games do you play?</h2><p>As many as you like. Each win ends one game. Four games let everyone be East once, which is called a <b>round</b>. For a first night, one round is plenty. The person with the most points, or simply the most wins, comes out on top.</p>`,
+ q:[{q:'You say “Mahjong!” What do you do first?',o:['Mix the tiles for the next game','Show all 14 tiles so everyone can check them','Discard one more tile'],a:1,w:'Everyone checks the hand against the card before it counts.'},{q:'You win with an X25 hand that has a joker. The player across discarded your last tile. What do they pay?',o:['25','50','Nothing'],a:1,w:'Whoever discards the winning tile pays double: 50. The other two pay 25 each.'},{q:'The wall runs out and nobody has won. What happens?',o:['The best hand wins','Nobody wins, and you start a new game','Reuse the discards'],a:1,w:'It’s a draw. Nobody pays, and you start again with a new East.'}]},
+{k:14,t:'Cheat sheet: keep this up while you play',h:()=>`<button class="noprint" onclick="print()">Print</button><div class="cols"><div><h2>Start</h2><ul><li>Use 152 tiles: no blanks, only 8 jokers.</li><li>Walls: 19 long, 2 high, one per player.</li><li>East rolls, counts that many stacks from the right end of their wall, and deals from just left of there.</li><li>Take 4 tiles at a time, three rounds, then 1 each. East takes 1 extra (14, everyone else 13).</li><li>Pass 3 tiles right, then across, then left. No jokers.</li><li>East discards first. Play goes to the right.</li></ul><h2>Each turn</h2><ul><li>Draw, swap for a joker if you can, then discard and name the tile.</li><li>After your discard you should have 13 tiles, counting face-up groups.</li></ul></div><div><h2>Calling a discard</h2><ul><li>Yes: to finish a group of 3 or more identical tiles in an X hand.</li><li>Yes: any tile that wins the game.</li><li>No: for a run, a pair that doesn’t win, or a group in a C hand.</li><li>Lay the group face up, discard, and continue to your right.</li></ul><h2>Jokers</h2><ul><li>Groups of 3 or more only. Never in pairs or singles.</li></ul><h2>Reading the card</h2><ul><li>Ink color means same or different suit, not which suit.</li><li>0 is the white dragon (framed P).</li><li>Matching dragons: Bams blue, Craks pink, Dots white (framed P).</li></ul><h2>End</h2><ul><li>Match all 14 tiles to one line on the card and say “Mahjong!”</li><li>If the wall runs out, nobody wins. Deal again.</li></ul></div></div><h2>Practice hands (made up for this tutorial)</h2>${handList()}<h2>Scoring (optional)</h2><p>The winner collects the hand’s value from each player. Whoever discarded the winning tile pays double. If the winner drew it, everyone pays double. A hand with no jokers doubles everything again, except in Singles and Pairs.</p><h2>Next game</h2><p>The player on East’s right becomes East. Four games make a round.</p>`,q:[]}
+];
+
+function charleston(){
+  const P=[[50,82],[86,50],[50,18],[14,50]],N=['You','Right','Across','Left'],C=['#f2bd55','#8fc7ff','#ffb09c','#b8e986'];
+  $('#tbl').innerHTML=[[50,94],[92,32],[50,6],[8,32]].map((p,i)=>`<span class="seat" style="left:${p[0]}%;top:${p[1]}%">${N[i]}</span>`).join('')+P.map((p,i)=>`<div class="pack" style="left:${p[0]}%;top:${p[1]}%">${`<span style="background:${C[i]}"></span>`.repeat(3)}</div>`).join('');
+  let k=0;const L=['right','across','left'],b=$('#pass'),packs=[...document.querySelectorAll('.pack')];
+  const put=n=>packs.forEach((e,i)=>{const p=P[(i+n)%4];e.style.left=p[0]+'%';e.style.top=p[1]+'%'});
+  b.onclick=()=>{
+    if(k===3){k=0;put(0);b.textContent='Pass 3 tiles right';return}
+    packs.forEach(e=>e.style.transition='none');put(0);void $('#tbl').offsetWidth;packs.forEach(e=>e.style.transition='');
+    put(++k);b.textContent=k<3?`Pass 3 tiles ${L[k]}`:'Done. Start over?';
+  };
+}
+function turn(){
+  const base='2b 2b 2b 3b 3b 3b 4b 4b 4b 5b 5b 9d N'.split(' '),r=$('#rack'),m=$('#tm'),d=$('#draw');
+  r.innerHTML=base.map((c,i)=>tile(c,i)).join('');
+  d.onclick=()=>{
+    d.disabled=true;m.textContent='You drew a 5 Bam. Now tap a tile to discard.';
+    r.innerHTML=base.map(c=>tile(c,0,'','button')).join('')+tile('5b',0,'new','button');
+    r.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      const c=b.dataset.c;
+      if(c==='9d'||c==='N'){b.remove();r.querySelectorAll('button').forEach(x=>x.disabled=false||(x.onclick=null));m.textContent=`Good. You say “${c==='N'?'North':'9 Dot'}” and put it in the middle. You’re back to 13 tiles, and the player on your right goes next.`;d.disabled=false;d.textContent='Try again';}
+      else m.textContent='You need that one for your run. Look for a tile that isn’t a 2, 3, 4 or 5 Bam.';
+    });
+  };
+}
+function swap(){
+  $('#ex').innerHTML=tile('7d')+tile('7d',1)+tile('J',2);$('#mine').innerHTML=tile('7d',3);
+  $('#swap').onclick=e=>{$('#ex').innerHTML=tile('7d')+tile('7d')+tile('7d',4,'new');$('#mine').innerHTML=tile('J',4,'new');e.target.disabled=true;e.target.textContent='The joker is yours';};
+}
+// First answers only: "page-question" -> true (right first time) or false
+// The joker step was added as page index 6, so older saved scores are moved to match.
+let res={};try{
+  const now=localStorage.getItem('mahjongQuiz2');
+  if(now)res=JSON.parse(now);
+  else for(const [k,v] of Object.entries(JSON.parse(localStorage.getItem('mahjongQuiz'))||{})){const [g,n]=k.split('-').map(Number);res[k==='5-3'?'6-0':`${g>5?g+1:g}-${n}`]=v}
+}catch(e){}
+const save=()=>{try{localStorage.setItem('mahjongQuiz2',JSON.stringify(res))}catch(e){}score()};
+function score(){
+  const a=Object.values(res),right=a.filter(Boolean).length,total=PAGES.reduce((n,p)=>n+p.q.length,0);
+  $('#score').innerHTML=`<b>${right} right</b> of ${a.length} answered. ${a.length<total?`${total-a.length} of ${total} questions left`:'All questions done!'}`;
+  document.querySelectorAll('#dots button').forEach((b,i)=>{const {q,k:id}=PAGES[i];b.classList.toggle('done',q.length>0&&q.every((_,k)=>`${id}-${k}` in res))});
+}
+function quiz(list,root,pg){
+  const key=k=>`${pg}-${k}`;
+  const marks=n=>`<div class="marks">${list.map((_,k)=>`<span class="${k===n?'now ':''}${key(k) in res?(res[key(k)]?'yes':'miss'):''}">${key(k) in res?(res[key(k)]?'✓':'✗'):k+1}</span>`).join('')}</div>`;
+  const finish=()=>{
+    const got=list.filter((_,k)=>res[key(k)]).length;
+    root.innerHTML=`${marks(-1)}<p><b>You got ${got} of ${list.length} right on the first try${got===list.length?'. Perfect!':'.'}</b></p><button class="again">Try ${list.length>1?'these':'it'} again</button>`;
+    $('.again',root).onclick=()=>{list.forEach((_,k)=>delete res[key(k)]);save();show(0)};
+  };
+  const show=n=>{
+    const q=list[n];let missed=false;
+    root.innerHTML=`${marks(n)}<span class="count">Question ${n+1} of ${list.length} on this step</span><p><b>${q.q}</b></p>${q.s?groups(q.s,q.nolabel?'nolabel':''):''}<div class="opts">${q.o.map(o=>`<button>${o}</button>`).join('')}</div><div class="msg" aria-live="polite"></div>`;
+    root.querySelectorAll('.opts button').forEach((b,i)=>b.onclick=()=>{
+      const ok=i===q.a,m=$('.msg',root);
+      if(!(key(n) in res)){res[key(n)]=ok;save();$('.marks',root).outerHTML=marks(n)}
+      b.classList.add(ok?'right':'wrong');b.textContent=(ok?'✓ ':'✗ ')+q.o[i];
+      if(!ok){missed=true;b.disabled=true;m.innerHTML='<div class="verdict bad">✗ Not quite. Try another answer.</div>';m.scrollIntoView({block:'nearest'});return}
+      root.querySelectorAll('.opts button').forEach(x=>{x.onclick=null;if(x!==b)x.disabled=true});
+      m.innerHTML=`<div class="verdict good">✓ ${missed?'That’s the one.':'Right!'}</div><p>${q.w}</p>`;
+      if(list.length>1){const g=document.createElement('button');g.className='go';g.textContent=n<list.length-1?'Next question':'See how you did';g.onclick=()=>n<list.length-1?show(n+1):finish();root.append(g)}
+      (root.querySelector('.go')||m).scrollIntoView({block:'nearest'});
+    });
+  };
+  const first=list.findIndex((_,k)=>!(key(k) in res));
+  first<0?finish():show(first);
+}
+let cur=0;
+function go(n){
+  cur=Math.max(0,Math.min(PAGES.length-1,n));const p=PAGES[cur];
+  $('#main').innerHTML=`<h1>${p.t}</h1>${p.h()}${p.q.length?'<section class="quiz"></section>':''}`;
+  if(p.run)p.run();if(p.q.length)quiz(p.q,$('section.quiz'),p.k);
+  $('#dots').innerHTML=PAGES.map((x,i)=>`<button class="${i===cur?'on':''}" aria-label="${x.t}" onclick="go(${i})">${i+1}</button>`).join('');
+  score();$('#where').textContent=`${cur+1} of ${PAGES.length}`;$('#back').disabled=!cur;$('#next').disabled=cur===PAGES.length-1;scrollTo(0,0);
+}
+$('#reset').onclick=()=>{res={};save();go(cur)};
+$('#back').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+go(0);
+</script>
+</body>
+</html>
